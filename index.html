@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIP İzleme Paneli</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  min-height:100vh;
+  font-family:'Segoe UI',system-ui,sans-serif;
+  background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);
+  color:#e0e0ff
+}
+.container{max-width:480px;margin:auto;padding:20px}
+header{text-align:center;padding:30px 0}
+h1{
+  font-size:2.1rem;
+  background:linear-gradient(90deg,#00d4ff,#ff00aa,#00ffea);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent
+}
+.card{
+  background:rgba(20,20,45,.65);
+  border-radius:20px;
+  padding:30px;
+  box-shadow:0 15px 40px rgba(0,0,0,.6)
+}
+input{
+  width:100%;padding:14px;margin:10px 0;
+  border-radius:10px;border:1px solid #444;
+  background:rgba(40,40,80,.4);color:#fff
+}
+.btn{
+  width:100%;padding:15px;margin-top:15px;
+  border:none;border-radius:12px;
+  background:linear-gradient(90deg,#00d4ff,#7b00ff);
+  color:#fff;font-size:1.1rem
+}
+.btn-back{
+  background:linear-gradient(90deg,#ff3366,#ff6b6b);
+  margin-bottom:15px
+}
+.hidden{display:none}
+
+#qr-area{text-align:center;margin:30px 0;min-height:280px}
+#qr-container{
+  display:inline-block;
+  background:#fff;
+  padding:16px;
+  border-radius:16px
+}
+
+/* ONAY ALANI */
+.approval{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:10px;
+  margin-bottom:15px;
+  font-size:1.2rem;
+  color:#00ff88;
+  animation:fadeIn .8s ease
+}
+.check{
+  width:28px;height:28px;
+  border-radius:50%;
+  background:#00ff88;
+  color:#000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:bold
+}
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(-10px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* ALT BİLGİ */
+.device-box{
+  margin-top:25px;
+  padding:20px;
+  background:rgba(30,30,60,.6);
+  border-radius:16px;
+  text-align:center
+}
+.label{color:#a0a0ff;font-size:.9rem}
+.value{color:#00ffea;font-size:1.2rem}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+<h1>VIP İzleme Paneli</h1>
+</header>
+
+<div id="login-card" class="card">
+<input id="username" placeholder="Kullanıcı Adı">
+<input id="password" type="password" placeholder="Şifre">
+<button class="btn" onclick="startQR()">Giriş Yap</button>
+</div>
+
+<div id="main-area" class="hidden">
+<button class="btn btn-back" onclick="goBack()">← Geri</button>
+
+<div id="qr-area">
+<div id="qr-container"></div>
+</div>
+
+<div id="info-after" class="hidden">
+
+<!-- QR ONAY -->
+<div class="approval">
+  <div class="check">✓</div>
+  <div>QR’a erişildi</div>
+</div>
+
+<!-- VIDEO -->
+<div id="video-area"></div>
+
+<div class="device-box">
+  <div class="label">Cihaz Adı</div>
+  <div class="value" contenteditable="true">iPhone 14 Pro Max</div>
+
+  <div class="label" style="margin-top:10px">IP Adresi</div>
+  <div class="value" id="ip">Yükleniyor...</div>
+</div>
+
+</div>
+</div>
+
+<script>
+let qr;
+
+function startQR(){
+  if(!username.value||!password.value){
+    alert("Bilgileri gir");return;
+  }
+  login-card.classList.add("hidden");
+  main-area.classList.remove("hidden");
+
+  qr=new QRCode(qr-container,{
+    text:"VIP-"+Date.now(),
+    width:260,height:260
+  });
+
+  setTimeout(()=>{
+    qr-container.innerHTML="";
+    info-after.classList.remove("hidden");
+    video-area.innerHTML=`
+      <video src="video.mp4" autoplay muted loop controls
+      style="width:100%;border-radius:16px"></video>`;
+    fetch("https://api.ipify.org?format=json")
+      .then(r=>r.json())
+      .then(d=>ip.innerText=d.ip);
+  },5000);
+}
+
+function goBack(){
+  location.reload();
+}
+</script>
+
+</body>
+</html>
